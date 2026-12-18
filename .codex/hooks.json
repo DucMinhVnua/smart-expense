@@ -1,0 +1,12 @@
+{
+  "hooks": {
+    "PreToolUse": [{
+      "matcher": "^(Bash|apply_patch|Edit|Write)$",
+      "hooks": [{ "type": "command", "command": "node .codex/hook.cjs", "timeout": 5 }]
+    }],
+    "PostToolUse": [{
+      "matcher": "^(Bash|apply_patch|Edit|Write)$",
+      "hooks": [{ "type": "command", "command": "node .codex/hook.cjs", "timeout": 180 }]
+    }]
+  }
+}
