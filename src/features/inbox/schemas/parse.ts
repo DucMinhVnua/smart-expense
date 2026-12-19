@@ -1,6 +1,7 @@
 import { z } from "zod";
+export const maxInputLength = 200;
 export const parseInput = z.strictObject({
-  text: z.string().trim().min(1).max(2000),
+  text: z.string().max(maxInputLength).trim().min(1),
 });
 export const parsed = z.object({
   items: z

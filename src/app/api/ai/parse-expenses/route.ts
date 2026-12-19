@@ -10,7 +10,7 @@ import { allowParse } from "@/server/rate-limit/ai";
 import { trackParse } from "@/server/analytics/parse";
 import { generate, ParseError } from "@/server/ai/gemini";
 import { parseExpenses } from "@/features/inbox/server/parse";
-import { parseInput } from "@/features/inbox/schemas/parse";
+import { maxInputLength, parseInput } from "@/features/inbox/schemas/parse";
 
 export async function POST(request: Request) {
   const start = Date.now();
@@ -101,7 +101,7 @@ export async function POST(request: Request) {
       );
     const message =
       category === "input"
-        ? "Nhập nội dung từ 1 đến 2.000 ký tự."
+        ? `Nhập nội dung từ 1 đến ${maxInputLength} ký tự.`
         : category === "empty"
           ? "Không tìm thấy giao dịch có số tiền."
           : status === 429

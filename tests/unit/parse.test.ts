@@ -37,6 +37,11 @@ const item = {
 } as const;
 test("reject blank text, client identity and mark only below threshold", () => {
   assert.equal(parseInput.safeParse({ text: " " }).success, false);
+  assert.equal(parseInput.safeParse({ text: "a".repeat(200) }).success, true);
+  assert.equal(
+    parseInput.safeParse({ text: "a".repeat(200) + " " }).success,
+    false,
+  );
   assert.equal(
     parseInput.safeParse({ text: "abc", userId: "2" }).success,
     false,

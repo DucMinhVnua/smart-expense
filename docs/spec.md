@@ -47,7 +47,7 @@
 - `items[]`: `{ amount: number, type: "expense" | "income", categorySlug: string, note: string, occurredAt: string, confidence: number }`
 
 ### API Contracts (Cốt lõi)
-- `POST /api/ai/parse-expenses`: Input `{ text: string }` -> Output `{ items: ParsedExpenseItem[], cached: boolean }` (hoặc lỗi chuẩn hóa `400/429/500`) - Bóc tách chi tiêu từ văn bản bằng AI.
+- `POST /api/ai/parse-expenses`: Input `{ text: string }` -> Output `{ items: ParsedExpenseItem[], cached: boolean }` (hoặc lỗi chuẩn hóa `400/429/500`) - Bóc tách chi tiêu từ văn bản bằng AI. UI và API giới hạn 200 ký tự trước khi cắt khoảng trắng. UI hiển thị bộ đếm.
 - `POST /api/transactions/bulk`: Input `{ items: ValidatedTransactionInput[] }` -> Output `{ savedCount: number, transactions: Transaction[] }` - Lưu nhiều giao dịch đã duyệt cùng lúc.
 - `GET /api/transactions`: Query `month`, `year`, `date` (YYYY-MM-DD), `categorySlug`, `type`, `q` -> Output `{ items: Transaction[], summary: MonthlySummary }` - Lấy danh sách giao dịch & tổng hợp tháng.
 

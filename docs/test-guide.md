@@ -33,6 +33,7 @@ Không dùng giao dịch thật để kiểm thử. Sau test, xóa các bản gh
 | NAV-01 | Điều hướng | Dùng sidebar desktop và thanh điều hướng mobile mở Tổng quan, Trợ lý AI, Giao dịch, Ngân sách | Đúng màn hình, trạng thái điều hướng hiện tại rõ ràng | Chưa chạy |
 | DASH-01 | Dashboard `/dashboard` | Ghi nhận khoản thu và chi trong tháng hiện tại; tải Dashboard | Tổng thu, tổng chi, số dư ngân sách và giao dịch gần đây khớp danh sách theo tháng | Chưa chạy |
 | DASH-02 | Dashboard | Đặt hạn mức danh mục; tạo chi tiêu đạt 79%, đúng 80%, và trên 80% | Cảnh báo chưa xuất hiện ở 79%; xuất hiện ở 80% và trên 80% | Chưa chạy |
+| AI-07 | Khung AI | 1. Dán 201 ký tự. 2. Xóa một ký tự. | Bộ đếm dừng ở 200/200 rồi giảm còn 199/200. Không tự gửi yêu cầu AI. | Chưa chạy |
 | AI-01 | Trợ lý AI `/inbox` | Để trống, nhập dấu cách, thử phân tích; sau đó nhập `Ăn phở 60k` | Input rỗng không gửi request; input hợp lệ trả danh sách có số tiền, loại, danh mục, ngày và confidence | Chưa chạy |
 | AI-02 | Trợ lý AI | Nhập `Sáng ăn phở 60k, trưa uống cafe 35k` | Hiện hai giao dịch để duyệt, chưa có giao dịch nào được lưu | Chưa chạy |
 | AI-03 | Duyệt kết quả AI | Với kết quả có confidence dưới `0.75`, thử lưu khi chưa sửa; sửa danh mục hoặc số tiền rồi lưu | Mục dưới `0.75` có nhãn Needs Review; thay đổi được lưu sau xác nhận | Chưa chạy |
@@ -57,7 +58,7 @@ Thực hiện khi đã đăng nhập và dùng DevTools Network hoặc Postman c
 | ID | API | Steps test | Kết quả mong đợi | Kết quả |
 |---|---|---|---|---|
 | API-01 | `POST /api/ai/parse-expenses` | Gửi `{ "text": "Ăn phở 60k" }` | `200`, `{items, cached}`, có `X-Parse-Id` và `X-Review-Signature` | Chưa chạy |
-| API-02 | Parse validation | Gửi body thiếu text, text rỗng, text trên 2000 ký tự hoặc field `userId` | Trả `400`; không gọi Gemini với input sai; client không thể khai userId | Chưa chạy |
+| API-02 | Parse validation | Gửi body thiếu text, text rỗng, text trên 200 ký tự hoặc field `userId` | Trả `400`; không gọi Gemini với input sai; client không thể khai userId | Chưa chạy |
 | API-03 | Rate limit | Gửi quá 10 request/user/phút hoặc quá 30 request/IP/phút | Trả `429`; PostHog ghi `ai_parse_failed` với `error_category` phù hợp | Chưa chạy |
 | API-04 | `POST /api/transactions/bulk` | Gửi một item manual hợp lệ, sau đó nhiều item hợp lệ | Trả `savedCount` và transactions đã lưu | Chưa chạy |
 | API-05 | Review signature | Sửa `original`, `parseId` hoặc signature trước khi gửi lưu AI | Server từ chối, không tạo giao dịch | Chưa chạy |
@@ -86,7 +87,7 @@ Trước mỗi ca, ghi lại giờ bắt đầu và user test. Mỗi thao tác d
 | Parse thành công | Mở Trợ lý AI, nhập `QA cafe 35k`, bấm Phân tích. Chưa lưu kết quả | Tìm `ai_parse_succeeded` sau thời điểm test. Ghi `parse_id`, xác nhận `item_count > 0`, `confidence` là mảng, `cached` là boolean và `latency_ms` là số |
 | Cache hit | Gửi lại chính xác cùng câu trong cùng server process, cùng user/ngày/model. Phân tích lần hai | Event thành công mới có `cached=true`. Nếu request tới instance khác hoặc cache đã hết hạn, ghi “Bỏ qua” vì cache theo process |
 | Parse không có giao dịch | Nhập `QA thời tiết đẹp`, bấm Phân tích | UI báo không có giao dịch; nếu server nhận request và trả lỗi `empty`, có `ai_parse_failed`, `error_category=empty`, `http_status=400` |
-| Input không hợp lệ | Thử text rỗng hoặc vượt 2000 ký tự. UI thường chặn trước khi gửi | Nếu request được gửi tới API thì `ai_parse_failed` với `input`/`400`; input bị UI chặn không tạo event server. Ghi rõ trường hợp đã test |
+| Input không hợp lệ | Thử text rỗng hoặc vượt 200 ký tự. UI thường chặn trước khi gửi | Nếu request được gửi tới API thì `ai_parse_failed` với `input`/`400`; input bị UI chặn không tạo event server. Ghi rõ trường hợp đã test |
 | Quota/rate limit | Chỉ trong môi trường test, vượt quota theo user/IP | Response `429`, event `ai_parse_failed`, `error_category=limit` hoặc `quota`, `http_status=429`. Không cố tạo tải trên Production |
 | Lưu AI không sửa | Parse câu giả, ghi lại `parse_id`, bấm lưu | Có một `ai_transactions_saved` cùng `parse_id`, `saved_count` đúng, `has_edit=false`, `edited_item_count=0` |
 | Lưu AI có sửa | Parse; sửa amount, category hoặc type; lưu | Cùng `parse_id`; `has_edit=true`; `edited_fields` chỉ liệt kê trường thay đổi; `edited_items` và `confidence` theo thứ tự item |
@@ -133,7 +134,7 @@ Trước mỗi ca, ghi lại giờ bắt đầu và user test. Mỗi thao tác d
 
 1. Đăng nhập Google.
 2. Nhập tay một khoản chi thử, xác nhận nó tồn tại sau khi reload.
-3. Phân tích một câu có hai giao dịch giả, sửa một trường, lưu và đối chiếu PostHog.
+3. Kiểm tra AI-07 rồi phân tích một câu có hai giao dịch giả, sửa một trường, lưu và đối chiếu PostHog.
 4. Tạo giao dịch tương tự, xác nhận cảnh báo rồi lưu có chủ ý.
 5. Tạo giao dịch AI, xóa trong 5 phút và kiểm tra quick undo event.
 6. Thiết lập ngân sách danh mục, tạo chi tiêu đạt 80%, kiểm tra cảnh báo.

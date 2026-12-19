@@ -8,7 +8,7 @@ import {
   CircleCheck,
 } from "lucide-react";
 import { Tip, useBook } from "@/shared/ui/workspace";
-import { parsed, needsReview } from "../schemas/parse";
+import { parsed, needsReview, maxInputLength } from "../schemas/parse";
 import {
   type Entry,
   duplicate,
@@ -220,7 +220,8 @@ export function Inbox() {
             <label>
               Nhập một hoặc nhiều khoản cùng lúc.
               <textarea
-                maxLength={2000}
+                maxLength={maxInputLength}
+                aria-describedby="ai-count"
                 disabled={busy}
                 value={text}
                 onChange={(e) => {
@@ -233,6 +234,9 @@ export function Inbox() {
                 }}
               />
             </label>
+            <small id="ai-count" className="block text-right tabular-nums">
+              {text.length}/{maxInputLength} ký tự
+            </small>
             {busy ? (
               <div role="status" className="message">
                 <LoaderCircle className="motion-safe:animate-spin" />
