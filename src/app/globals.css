@@ -118,8 +118,7 @@ select,
 .chips button,
 .prompt,
 nav a[aria-current],
-.symbol,
-.brand > span {
+.symbol {
   background: var(--mint);
   color: var(--green);
 }
@@ -198,6 +197,9 @@ dialog {
   font-weight: 750;
   color: inherit;
   white-space: nowrap;
+}
+.brand > span {
+  background: url("/icon.svg") center / contain no-repeat;
 }
 .brand > span,
 .symbol,

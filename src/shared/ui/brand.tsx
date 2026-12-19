@@ -1,10 +1,7 @@
-import { Wallet } from "lucide-react";
 export function Brand() {
   return (
     <span className="brand">
-      <span>
-        <Wallet />
-      </span>
+      <span aria-hidden="true" />
       Smart Expense
     </span>
   );
