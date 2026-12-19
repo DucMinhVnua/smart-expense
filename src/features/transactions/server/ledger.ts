@@ -1,3 +1,4 @@
+import { defaults } from "../../../../db/seeds/categories";
 import { and, eq, sql, gte, lt, or, ne } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import {
@@ -243,8 +244,21 @@ export function ledger<
             400,
             "Không thể đặt hạn mức chi cho danh mục thu nhập.",
           );
-        const categoryId = catalog.find((x) => x.slug === slug)?.id;
-        if (!categoryId) throw new LedgerError(400, "Danh mục không hợp lệ.");
+        let categoryId = catalog.find((x) => x.slug === slug)?.id;
+        if (!categoryId) {
+          const category = defaults.find((item) => item.slug === slug);
+          if (!category) throw new LedgerError(400, "Danh mục không tồn tại.");
+          if (value === null) continue;
+          await tx
+            .insert(c)
+            .values(category)
+            .onConflictDoNothing({ target: c.slug });
+          const [saved] = await tx
+            .select({ id: c.id })
+            .from(c)
+            .where(eq(c.slug, slug));
+          categoryId = saved.id;
+        }
         if (value === null)
           await tx
             .delete(b)
@@ -268,6 +282,24 @@ export function ledger<
               target: [b.userId, b.budgetMonth, b.categoryId],
               set: { budgetLimit: String(value) },
             });
+      }
+      if (input.monthlyBudget !== null) {
+        const [result] = await tx
+          .select({
+            over: sql<boolean>`coalesce(sum(coalesce(${b.budgetLimit}, ${c.budgetLimit})), 0) > ${input.monthlyBudget}::numeric`,
+          })
+          .from(c)
+          .leftJoin(
+            b,
+            and(
+              eq(b.categoryId, c.id),
+              eq(b.userId, uid),
+              eq(b.budgetMonth, budgetMonth),
+            ),
+          )
+          .where(and(ne(c.slug, "salary"), ne(c.slug, "bonus")));
+        if (result.over)
+          throw new LedgerError(400, "Danh mục vượt quá ngân sách");
       }
     });
   }

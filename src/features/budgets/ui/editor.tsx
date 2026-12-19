@@ -4,7 +4,7 @@ import { Wallet, X } from "lucide-react";
 import styles from "./editor.module.css";
 import { NumericFormat } from "react-number-format";
 import { useBook } from "@/shared/ui/workspace";
-import { groups } from "@/features/transactions/ui/model";
+import { groups, money } from "@/features/transactions/ui/model";
 import { supportsExpenseLimit } from "../categories";
 import { problem, requestJson } from "@/features/transactions/ui/client";
 
@@ -18,6 +18,15 @@ export function BudgetEditor() {
   const [version, reload] = useState(0);
   const [error, fail] = useState("");
   const [pending, busy] = useState(false);
+  const [changes, setChanges] = useState<Record<string, number | null>>({});
+  const budget = "total" in changes ? changes.total : summary.monthlyBudget;
+  const allocated = expenseGroups.reduce((sum, [key]) => {
+    const value = key in changes ? changes[key] : summary.limits[key];
+    return sum + Math.round((value ?? 0) * 100);
+  }, 0);
+  const remaining =
+    budget == null ? null : Math.round(budget * 100) - allocated;
+  const over = remaining !== null && remaining < 0;
   function input(key: string, value?: number | null) {
     return (
       <span className={styles.amount}>
@@ -28,6 +37,14 @@ export function BudgetEditor() {
           thousandSeparator=","
           allowNegative={false}
           defaultValue={value ?? ""}
+          onValueChange={({ floatValue }, { source }) => {
+            if (source !== "event") return;
+            setChanges((current) => ({
+              ...current,
+              [key]: floatValue ?? null,
+            }));
+            fail("");
+          }}
           placeholder="Chưa đặt"
         />
         <span aria-hidden="true">
@@ -58,6 +75,7 @@ export function BudgetEditor() {
         }}
         ref={modal}
         onClose={() => {
+          setChanges({});
           reload((n) => n + 1);
           fail("");
         }}
@@ -80,24 +98,19 @@ export function BudgetEditor() {
           key={version}
           onSubmit={async (e) => {
             e.preventDefault();
-            const form = new FormData(e.currentTarget);
-            function read(name: string) {
-              const value = String(form.get(name) ?? "").replaceAll(",", "");
-              return value ? Number(value) : null;
-            }
+            if (over || pending) return;
             const limits = Object.fromEntries(
-              expenseGroups
-                .map(([key]) => [key, read(key)] as const)
-                .filter(
-                  ([key, value]) => value !== (summary.limits[key] ?? null),
-                ),
+              Object.entries(changes).filter(
+                ([key, value]) =>
+                  key !== "total" && value !== (summary.limits[key] ?? null),
+              ),
             );
             busy(true);
             fail("");
             try {
               await requestJson("/api/budgets", "PUT", {
                 period,
-                monthlyBudget: read("total"),
+                monthlyBudget: budget,
                 limits,
               });
               modal.current?.close();
@@ -138,7 +151,22 @@ export function BudgetEditor() {
             </fieldset>
           </div>
           <footer className={styles.actions}>
-            {error && <p role="alert">{error}</p>}
+            <output className={styles.allocation}>
+              <strong>
+                Tổng danh mục {money(allocated / 100, summary.currency)}
+              </strong>
+              {remaining !== null && (
+                <span>
+                  {over ? "Vượt" : "Còn lại"}{" "}
+                  {money(Math.abs(remaining) / 100, summary.currency)}
+                </span>
+              )}
+            </output>
+            {over ? (
+              <p role="alert">Danh mục vượt quá ngân sách</p>
+            ) : (
+              error && <p role="alert">{error}</p>
+            )}
             <button
               type="button"
               disabled={pending}
@@ -146,7 +174,7 @@ export function BudgetEditor() {
             >
               Hủy
             </button>
-            <button className="primary" disabled={pending}>
+            <button className="primary" disabled={pending || over}>
               {pending ? "Đang lưu…" : "Lưu ngân sách"}
             </button>
           </footer>

@@ -56,7 +56,7 @@
 - Mỗi item gửi lên gồm amount, type, categorySlug, note và occurredAt (ISO có múi giờ hoặc YYYY-MM-DD). Ngày không kèm giờ được lưu lúc 12 giờ trưa địa phương.
 - Parse trả thêm header X-Parse-Id và X-Review-Signature. Khi lưu AI, gửi thêm review gồm parseId, signature, original (items gốc), reviewMs. Server xác minh chữ ký theo user và so sánh theo thứ tự item. Nhập tay không gửi review.
 - PATCH /api/transactions/[id] nhận một item. DELETE cùng URL xóa giao dịch thuộc phiên hiện tại. Cùng ngày địa phương, loại, số tiền và danh mục được coi là tương tự. Khi nhận 409 với code duplicate, chỉ gửi lại với confirmDuplicate=true sau khi người dùng xác nhận.
-- PUT /api/budgets nhận period (YYYY-MM), monthlyBudget dùng chung các tháng và limits (slug → số tiền theo tháng). Giá trị null để xóa hạn mức, danh mục không gửi giữ nguyên.
+- PUT /api/budgets nhận period (YYYY-MM), monthlyBudget dùng chung các tháng và limits (slug → số tiền theo tháng). Giá trị null để xóa hạn mức, danh mục không gửi giữ nguyên. Hiển thị tổng hạn mức chi khi nhập và số tiền còn lại hoặc vượt. Nếu có ngân sách tổng, tổng hạn mức tháng đang chỉnh không được vượt ngân sách (400 “Danh mục vượt quá ngân sách”, không lưu thay đổi). Tự bổ sung danh mục mặc định còn thiếu khi đặt hạn mức, từ chối slug lạ.
 - Mốc sửa/xóa nhanh là 5 phút từ khi lưu. ai_transactions_saved bổ sung edited_items theo thứ tự confidence và review_latency_ms. manual_transaction_saved bổ sung after_ai_error. Không gửi nội dung giao dịch, giá trị tìm kiếm hoặc ngày cụ thể vào PostHog.
 
 ## 5. Non-Functional Requirements

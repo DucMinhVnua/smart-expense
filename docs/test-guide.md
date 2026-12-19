@@ -48,6 +48,8 @@ Không dùng giao dịch thật để kiểm thử. Sau test, xóa các bản gh
 | TX-04 | Xóa giao dịch | Xóa một giao dịch, xác nhận, tải lại | Bản ghi không còn trong danh sách và tổng kết được cập nhật | Chưa chạy |
 | BUD-01 | Ngân sách `/budgets` | Thiết lập ngân sách tổng và hạn mức danh mục; lưu, tải lại | Giá trị được lưu; hạn mức danh mục thuộc user và tháng đã chọn | Chưa chạy |
 | BUD-02 | Danh mục ngân sách | Mở modal thiết lập | Có danh mục chi tiêu; Salary và Bonus không xuất hiện; Đầu tư và Khác vẫn có | Chưa chạy |
+| BUD-04 | Thiết lập ngân sách | 1. Tháng trống, đặt tổng 100, ăn uống 60, đi lại 41. 2. Đổi 41 thành 40 và lưu. 3. Mở lại, xóa 40. | Tổng 101, vượt 1, báo “Danh mục vượt quá ngân sách” và khóa lưu. Tổng 100 lưu được. Xóa xong còn dư 40. | Chưa chạy |
+| BUD-05 | PUT /api/budgets trên DB thử | 1. Sau BUD-04, chỉ gửi hạn mức đi lại 41 với tổng 100. 2. Thử slug lạ. 3. Tải lại và kiểm tra bằng tài khoản khác. | Lần đầu 400 vượt ngân sách, lần sau 400 danh mục không tồn tại. Dữ liệu cũ giữ nguyên, tài khoản khác không thấy hạn mức này. | Chưa chạy |
 | BUD-03 | Modal ngân sách | Mở ở desktop và mobile; cuộn đến danh mục cuối; đóng bằng X, Hủy và Escape | Tiêu đề/nút lưu không bị cuộn khỏi khung; nội dung không bị che hoặc làm lệch trang | Chưa chạy |
 | UI-01 | Responsive và bàn phím | Kiểm tra ở 320px, 390px và desktop; dùng Tab, Enter, mũi tên, Escape | Không tràn ngang; focus rõ; dropdown/lịch dùng được bằng bàn phím | Chưa chạy |
 
@@ -137,7 +139,7 @@ Trước mỗi ca, ghi lại giờ bắt đầu và user test. Mỗi thao tác d
 3. Kiểm tra AI-07 rồi phân tích một câu có hai giao dịch giả, sửa một trường, lưu và đối chiếu PostHog.
 4. Tạo giao dịch tương tự, xác nhận cảnh báo rồi lưu có chủ ý.
 5. Tạo giao dịch AI, xóa trong 5 phút và kiểm tra quick undo event.
-6. Thiết lập ngân sách danh mục, tạo chi tiêu đạt 80%, kiểm tra cảnh báo.
+6. Kiểm tra BUD-04 rồi thiết lập ngân sách danh mục, tạo chi tiêu đạt 80%, kiểm tra cảnh báo.
 7. Lọc, tìm kiếm, sửa và xóa; xác nhận kết quả và quyền sở hữu.
 8. Đăng xuất, thử mở route riêng tư và API.
 

@@ -125,6 +125,35 @@ test("user isolation, timezone, atomic batches, duplicates and budgets", async (
   assert.equal(report.summary.expense, 100000);
   assert.equal(report.summary.limits.food, 125000);
   assert.equal(report.summary.monthlyBudget, 250000);
+  await assert.rejects(
+    a.budget({
+      period: "2026-12",
+      monthlyBudget: 200000,
+      limits: { travel: 75001 },
+    }),
+    { status: 400, message: "Danh mục vượt quá ngân sách" },
+  );
+  assert.deepEqual((await a.list(period)).summary.limits, { food: 125000 });
+  await assert.rejects(
+    a.budget({
+      period: "2026-12",
+      monthlyBudget: 250000,
+      limits: { missing: 1 },
+    }),
+    { status: 400, message: "Danh mục không tồn tại." },
+  );
+  await client.exec("DELETE FROM categories WHERE slug = 'travel'");
+  await a.budget({
+    period: "2026-12",
+    monthlyBudget: 250000,
+    limits: { travel: 125000 },
+  });
+  assert.equal((await a.list(period)).summary.limits.travel, 125000);
+  await a.budget({
+    period: "2026-12",
+    monthlyBudget: 250000,
+    limits: { travel: null },
+  });
   for (const slug of ["salary", "bonus"]) {
     await assert.rejects(
       a.budget({
