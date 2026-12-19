@@ -1,0 +1,237 @@
+.dialog {
+  --inset: 26px;
+  padding: 0;
+  width: min(800px, 94vw);
+  max-width: calc(100% - 24px);
+  max-height: calc(100dvh - 40px);
+  overflow: hidden;
+  box-shadow: 0 24px 90px #052a2538;
+}
+.dialog[open],
+.dialog form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.heading,
+.actions,
+.total,
+.grid label,
+.dialog h3,
+.amount {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.heading,
+.actions {
+  flex: none;
+  padding: 16px var(--inset);
+}
+.heading {
+  border-bottom: 1px solid var(--line);
+}
+.heading h2 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+.heading button,
+.wallet {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  flex: none;
+}
+.heading button {
+  margin-left: auto;
+  color: var(--muted);
+}
+.wallet {
+  background: var(--mint);
+  color: var(--green);
+}
+.heading button:hover,
+.actions button:first-of-type:hover {
+  background: var(--paper);
+}
+.scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable both-edges;
+  scrollbar-width: thin;
+  scrollbar-color: #9ebfb4 transparent;
+  scroll-padding-block: 14px;
+  padding: 18px calc(var(--inset) - 4px) 12px;
+}
+.dialog fieldset {
+  min-inline-size: 0;
+}
+.total {
+  background: var(--mint);
+  border-radius: 16px;
+  padding: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  font-size: 16px;
+}
+.total small {
+  font-weight: 450;
+  margin-top: 2px;
+}
+.dialog h3 {
+  margin: 22px 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dialog h3 span {
+  margin-left: auto;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 600;
+}
+.dialog p {
+  font-size: 13px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 36px;
+  margin-top: 10px;
+}
+.grid label {
+  min-width: 0;
+  padding: 9px 0;
+  color: var(--ink);
+  font-weight: 550;
+}
+.grid label:nth-child(n + 3) {
+  border-top: 1px solid var(--line);
+}
+.grid :global(.symbol) {
+  height: 34px;
+  width: 34px;
+  border-radius: 10px;
+}
+.grid svg {
+  width: 17px;
+  height: 17px;
+}
+.amount {
+  margin-left: auto;
+  width: 52%;
+  min-width: 0;
+  background: var(--paper);
+  border-radius: 10px;
+  padding: 0 12px;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.total .amount {
+  background: white;
+  max-width: 260px;
+}
+.amount input:not([type="checkbox"]) {
+  flex: 1;
+  padding: 10px 0;
+  text-align: right;
+  background: none;
+  font-weight: 600;
+}
+.amount input::placeholder {
+  color: #627770;
+  font-weight: 400;
+}
+.amount span {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.amount input:placeholder-shown + span {
+  display: none;
+}
+.amount:focus-within {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+  background: white;
+}
+.amount input:focus {
+  outline: none;
+}
+.actions {
+  border-top: 1px solid var(--line);
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.actions button {
+  padding-inline: 26px;
+  border-radius: 12px;
+  width: auto;
+  min-height: 44px;
+}
+.actions p {
+  flex-basis: 100%;
+  color: #ac3030;
+}
+@media (max-width: 740px) {
+  .dialog {
+    --inset: 18px;
+    width: min(480px, 95vw);
+    max-height: calc(100dvh - 24px);
+  }
+  .heading,
+  .actions {
+    padding-block: 12px;
+    gap: 8px;
+  }
+  .heading h2 {
+    font-size: 17px;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .grid label:nth-child(2) {
+    border-top: 1px solid var(--line);
+  }
+  .amount input {
+    font-size: 16px;
+  }
+  .total {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+  }
+  .total .amount {
+    max-width: none;
+    width: 100%;
+  }
+  .dialog h3 span {
+    margin-left: 0;
+  }
+  .actions button:last-child {
+    flex: 1;
+  }
+}
+@media (max-width: 380px) {
+  .dialog {
+    --inset: 14px;
+  }
+  .grid label {
+    gap: 6px;
+    font-size: 13px;
+  }
+  .amount {
+    padding-inline: 8px;
+  }
+  .actions button {
+    padding-inline: 14px;
+  }
+  .wallet {
+    display: none;
+  }
+}
