@@ -19,6 +19,7 @@
 - Chụp ảnh parse thông tin từ bill hoặc sổ chi tiêu.
 - Hẹn báo thức nhắc nhở theo giờ.
 - Âm thanh tương tác.
+- Cache data AI parse với Redis.
 - Thêm A/B test.
 
 ## 3. Core User Flows & Edge Cases
@@ -48,7 +49,15 @@
 ### API Contracts (Cốt lõi)
 - `POST /api/ai/parse-expenses`: Input `{ text: string }` -> Output `{ items: ParsedExpenseItem[], cached: boolean }` (hoặc lỗi chuẩn hóa `400/429/500`) - Bóc tách chi tiêu từ văn bản bằng AI.
 - `POST /api/transactions/bulk`: Input `{ items: ValidatedTransactionInput[] }` -> Output `{ savedCount: number, transactions: Transaction[] }` - Lưu nhiều giao dịch đã duyệt cùng lúc.
-- `GET /api/transactions`: Query `month`, `year`, `categorySlug`, `q` -> Output `{ items: Transaction[], summary: MonthlySummary }` - Lấy danh sách giao dịch & tổng hợp tháng.
+- `GET /api/transactions`: Query `month`, `year`, `date` (YYYY-MM-DD), `categorySlug`, `type`, `q` -> Output `{ items: Transaction[], summary: MonthlySummary }` - Lấy danh sách giao dịch & tổng hợp tháng.
+
+### Chi tiết API Phase 6
+- GET mặc định trả tháng hiện tại theo múi giờ user. Chỉ truyền year để lấy cả năm. date phải khớp month/year nếu có. Summary gồm income, expense theo bộ lọc, currency, timezone, monthlyBudget và limits theo danh mục của tháng.
+- Mỗi item gửi lên gồm amount, type, categorySlug, note và occurredAt (ISO có múi giờ hoặc YYYY-MM-DD). Ngày không kèm giờ được lưu lúc 12 giờ trưa địa phương.
+- Parse trả thêm header X-Parse-Id và X-Review-Signature. Khi lưu AI, gửi thêm review gồm parseId, signature, original (items gốc), reviewMs. Server xác minh chữ ký theo user và so sánh theo thứ tự item. Nhập tay không gửi review.
+- PATCH /api/transactions/[id] nhận một item. DELETE cùng URL xóa giao dịch thuộc phiên hiện tại. Cùng ngày địa phương, loại, số tiền và danh mục được coi là tương tự. Khi nhận 409 với code duplicate, chỉ gửi lại với confirmDuplicate=true sau khi người dùng xác nhận.
+- PUT /api/budgets nhận period (YYYY-MM), monthlyBudget dùng chung các tháng và limits (slug → số tiền theo tháng). Giá trị null để xóa hạn mức, danh mục không gửi giữ nguyên.
+- Mốc sửa/xóa nhanh là 5 phút từ khi lưu. ai_transactions_saved bổ sung edited_items theo thứ tự confidence và review_latency_ms. manual_transaction_saved bổ sung after_ai_error. Không gửi nội dung giao dịch, giá trị tìm kiếm hoặc ngày cụ thể vào PostHog.
 
 ## 5. Non-Functional Requirements
 
@@ -88,6 +97,7 @@
 
 ## 7. Technical
 
+### Technical
 - **Frontend:** Next.js (App Router) + TypeScript, zod, cấu trúc phân tách rõ ràng theo feature/schema/UI.
 - **Backend & Data:** PostgreSQL (lưu dữ liệu chính) + Redis (cache kết quả AI & hỗ trợ rate limit).
 - **Infra:** Deploy và preview trên Vercel.

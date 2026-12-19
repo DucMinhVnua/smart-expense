@@ -54,3 +54,22 @@
 - Với UI, dùng HTML ngữ nghĩa, label và focus phù hợp. Kiểm tra thao tác bằng Tab, Enter, Escape, độ mượt và khả năng truy cập bằng Lighthouse khi có thể.
 - Với thay đổi hành vi, bổ sung hoặc cập nhật kiểm thử liên quan. Chú ý các biên 0.75, 80%, 800 ms, giới hạn thử lại, xác nhận trùng, phân quyền và dữ liệu analytics tùy phạm vi.
 - Chạy các lệnh lint, kiểm tra kiểu, test và build phù hợp mà dự án cung cấp. Với thay đổi chỉ ở tài liệu, kiểm tra nội dung và đường dẫn tham chiếu. Báo rõ kết quả và phần chưa xác minh.
+- Khi thêm hoặc đổi business feature, cập nhật `docs/test-guide.md` trong cùng tác vụ với steps thủ công, kết quả mong đợi, phân quyền/lưu dữ liệu và PostHog nếu liên quan. Làm theo `.agents/skills/business-feature-test-guide/SKILL.md`.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
