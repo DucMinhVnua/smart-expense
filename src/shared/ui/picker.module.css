@@ -1,0 +1,163 @@
+.root {
+  min-width: 0;
+  flex: 1 1 148px;
+}
+.root[data-wide] {
+  flex-basis: 185px;
+}
+.trigger,
+.panel [role="option"],
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.trigger {
+  width: 100%;
+  padding: 0 14px;
+  min-height: 46px;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--ink);
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px #173d3310;
+  transition:
+    box-shadow 0.15s,
+    background 0.15s;
+}
+.trigger:hover,
+.trigger[aria-expanded="true"] {
+  background: #edf9f3;
+  box-shadow: inset 0 0 0 1px #80bba7;
+}
+.text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.trigger > svg {
+  color: var(--green);
+  width: 17px;
+}
+.trigger .chevron {
+  margin-left: auto;
+  width: 16px;
+  transition: transform 0.18s;
+  color: var(--muted);
+}
+.trigger[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+.panel {
+  position: fixed;
+  inset: auto;
+  visibility: hidden;
+  margin: 0;
+  padding: 6px;
+  width: max-content;
+  max-width: calc(100vw - 20px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: white;
+  box-shadow:
+    0 10px 34px #102e261f,
+    0 2px 6px #102e260d;
+  color: var(--ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #9dbbb1 transparent;
+  scroll-padding: 6px;
+}
+.panel[role="listbox"] {
+  width: 205px;
+}
+.panel [role="option"] {
+  border-radius: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 10px;
+  font-weight: 500;
+  color: var(--ink);
+  font-size: 14px;
+}
+.panel [role="option"]:hover,
+.calendar button:hover {
+  background: var(--paper);
+}
+.panel [role="option"][aria-selected="true"],
+.actions button:last-child {
+  background: var(--mint);
+  color: var(--green);
+  font-weight: 700;
+}
+.panel [role="option"] > svg:last-child:not(:first-child),
+.panel [role="option"][aria-selected="true"] > svg:last-child {
+  margin-left: auto;
+  width: 16px;
+}
+.panel :focus-visible {
+  outline-offset: -2px;
+  outline-width: 2px;
+}
+.root :global(.symbol) {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+}
+.root :global(.symbol) svg {
+  width: 16px;
+  height: 16px;
+}
+.calendar {
+  padding: 6px;
+}
+.calendar :global(.rdp-root) {
+  --rdp-accent-color: var(--green);
+  --rdp-day-width: min(39px, calc((100vw - 52px) / 7));
+  --rdp-day-height: 38px;
+  --rdp-day_button-width: var(--rdp-day-width);
+  --rdp-day_button-height: 36px;
+  --rdp-day_button-border-radius: 10px;
+}
+.calendar :global(.rdp-day_button) {
+  min-height: 36px;
+  font-weight: 500;
+}
+.calendar :global(.rdp-selected) button {
+  color: white;
+  background: var(--green);
+}
+.calendar :global(.rdp-caption_label) {
+  gap: 3px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.calendar :global(.rdp-weekday) {
+  font-size: 12px;
+}
+.actions {
+  justify-content: flex-end;
+  border-top: 1px solid var(--line);
+  margin-top: 8px;
+  padding-top: 8px;
+}
+.actions button {
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+@media (max-width: 920px) {
+  .trigger {
+    font-size: 13px;
+    padding: 0 10px;
+    gap: 6px;
+  }
+}
+@media (max-width: 360px) {
+  .trigger {
+    padding: 0 8px;
+    font-size: 12px;
+    gap: 4px;
+  }
+}
