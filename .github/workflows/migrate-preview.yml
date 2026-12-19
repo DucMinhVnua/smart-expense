@@ -35,3 +35,9 @@ jobs:
           set -euo pipefail
           : "${DIRECT_DATABASE_URL:?Set PREVIEW_DIRECT_DATABASE_URL in GitHub Actions secrets}"
           npm run db:migrate
+
+      - name: Seed missing Preview categories
+        shell: bash
+        env:
+          DIRECT_DATABASE_URL: ${{ secrets.PREVIEW_DIRECT_DATABASE_URL }}
+        run: npm run db:seed
