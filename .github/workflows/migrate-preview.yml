@@ -1,0 +1,37 @@
+name: Migrate Preview database
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migrate-preview
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      - name: Apply Drizzle migrations to Preview
+        shell: bash
+        env:
+          DIRECT_DATABASE_URL: ${{ secrets.PREVIEW_DIRECT_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          : "${DIRECT_DATABASE_URL:?Set PREVIEW_DIRECT_DATABASE_URL in GitHub Actions secrets}"
+          npm run db:migrate
