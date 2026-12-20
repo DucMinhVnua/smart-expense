@@ -6,6 +6,11 @@
 - Chỉ triển khai phần được yêu cầu. Nếu yêu cầu thay đổi đặc tả, nêu rõ ảnh hưởng và giữ tài liệu đồng bộ với thay đổi đã thống nhất. Khi bản tóm tắt này lệch với đặc tả, ưu tiên đặc tả.
 - Kiểm tra mã, cấu trúc thư mục và lệnh có sẵn trước khi sửa. Giữ các thay đổi không liên quan của người dùng. Không tự khởi tạo ứng dụng hoặc thay stack khi tác vụ chỉ liên quan đến tài liệu.
 
+## Điều phối subagent
+
+- Với yêu cầu triển khai tính năng, agent chính là [Lead](.agents/roles/lead.md). Bắt buộc đọc [workflow](docs/workflow.md) và chủ động tạo subagent Frontend, Backend theo phạm vi và Test để nghiệm thu. Người dùng không cần mở từng tab. Câu hỏi và thay đổi thuần tài liệu không tự kích hoạt quy trình tính năng.
+- Agent được giao việc chỉ thực hiện role đã nhận, không tạo agent con. Mọi role tuân thủ các quy tắc chung ở đây. Chỉ Lead duyệt và báo cáo cuối cùng.
+
 ## Phạm vi MVP
 
 - Giúp người dùng bận rộn ghi thu chi cá nhân và gia đình bằng văn bản tự nhiên, tìm lại giao dịch và xem tổng kết tháng tự động.
@@ -38,7 +43,7 @@
 4. Khi AI timeout hoặc trả sai định dạng, tự thử lại tối đa một lần. Nếu vẫn lỗi, thông báo rõ và cho phép nhập tay.
 5. Hiển thị từng mục để người dùng duyệt và chỉnh sửa. Đánh dấu **Needs Review** khi `confidence < 0.75`. Nếu phát hiện giao dịch tương tự trong thời gian ngắn, cảnh báo và yêu cầu xác nhận trước khi lưu.
 6. Chỉ lưu khi người dùng chọn **Save**. Kiểm tra lại dữ liệu phía server. `POST /api/transactions/bulk` nhận `{ items: ValidatedTransactionInput[] }` và trả `{ savedCount: number, transactions: Transaction[] }`.
-7. `GET /api/transactions` nhận các tham số `month`, `year`, `categorySlug`, `q` và trả `{ items: Transaction[], summary: MonthlySummary }`. Đặc tả yêu cầu lọc theo ngày nhưng chưa định nghĩa tham số ngày. Nếu cần mở rộng API, cập nhật hợp đồng và kiểm thử tương ứng.
+7. `GET /api/transactions` nhận `month`, `year`, `date` (YYYY-MM-DD), `categorySlug`, `type`, `q` và trả `{ items: Transaction[], summary: MonthlySummary }`. Kiểm tra ngày khớp tháng và năm nếu có theo mục 4 của đặc tả.
 
 ## Đo lường và quyền riêng tư
 
