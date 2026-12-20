@@ -8,6 +8,7 @@ import {
   ListFilter,
   ChartPie,
   CalendarDays,
+  CircleCheck,
   PenLine,
   X,
 } from "lucide-react";
@@ -167,6 +168,12 @@ export function Workspace({
   };
   const money = (n: number) => format(n, summary.currency);
   const [notice, notify] = useState("");
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => notify(""), 4000);
+    return () => window.clearTimeout(timer);
+    // Each refresh starts a new timer even when the message repeats.
+  }, [notice, revision]);
   const account = useRef<HTMLDialogElement>(null);
   const initials = (name || "Bạn")
     .trim()
@@ -180,13 +187,14 @@ export function Workspace({
     notify(message);
   }
   async function add(entries: Entry[], options: Omit<Bulk, "items"> = {}) {
-    await requestJson("/api/transactions/bulk", "POST", {
-      items: entries.map(fields),
-      ...options,
-    });
+    const { savedCount } = await requestJson<{ savedCount: number }>(
+      "/api/transactions/bulk",
+      "POST",
+      { items: entries.map(fields), ...options },
+    );
     choose(entries[0].date.slice(0, 7));
     setAnnual(false);
-    refresh("Đã lưu " + entries.length + " giao dịch.");
+    refresh("Đã lưu " + savedCount + " giao dịch.");
     router.push("/transactions");
   }
   return (
@@ -279,8 +287,9 @@ export function Workspace({
           </header>
 
           {notice && (
-            <div className="message" role="status">
-              {notice}
+            <div className="message toast" role="status">
+              <CircleCheck aria-hidden="true" />
+              <span key={revision}>{notice}</span>
               <button aria-label="Đóng thông báo" onClick={() => notify("")}>
                 <X />
               </button>

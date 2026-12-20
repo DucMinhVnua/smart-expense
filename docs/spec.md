@@ -29,6 +29,9 @@
 2. Hệ thống trả về danh sách item có cấu trúc (confidence < 0.75 đánh dấu **Needs Review**).
 3. User sửa nếu cảm thấy không hợp lý, còn không click **Save**.
 
+### Phản hồi sau khi thay đổi giao dịch
+Sau khi server xác nhận lưu (nhập tay hoặc AI), sửa hoặc xóa, hiển thị một thông báo nổi có thể đóng và không lấy focus. Khi lưu, hiển thị số giao dịch đã lưu. Thông báo tự ẩn sau 4 giây kể từ lần thành công gần nhất. Hủy, lỗi và yêu cầu xác nhận trùng không tạo thông báo thành công.
+
 ### Edge cases
 **1. Input rỗng hoặc không chứa thông tin giao dịch** thông báo rõ ràng và không cho submit.
 

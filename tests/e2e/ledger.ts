@@ -98,12 +98,21 @@ async function run() {
         })
       ).status(),
     ).toBe(400);
+    const success = page
+      .getByRole("status")
+      .filter({ hasText: /Đã .*giao dịch\./ });
+    async function checkSuccess(message: string) {
+      await expect(success).toHaveText(message);
+      await expect(success).toBeInViewport({ ratio: 1 });
+      await expect(success).not.toBeFocused();
+    }
     for (const path of ["/budgets", "/transactions", "/inbox"]) {
       await page.goto(path);
       await page.getByRole("link", { name: "Nhập thủ công" }).first().click();
       await page.waitForURL("**/manual");
       await page.getByRole("button", { name: "Hủy", exact: true }).click();
       await page.waitForURL("**" + path);
+      await expect(success).toHaveCount(0);
     }
     await page.goto("/manual");
     const category = page.getByRole("button", {
@@ -120,8 +129,19 @@ async function run() {
     const amount = page.locator("input[inputmode=decimal]").first();
     await amount.fill("80000");
     await page.getByLabel("Ghi chú").fill("Phở thử");
-    await page.getByText("Lưu giao dịch", { exact: true }).click();
+    const saveManual = page.getByText("Lưu giao dịch", { exact: true });
+    await page.route(
+      "**/api/transactions/bulk",
+      (route) => route.fulfill({ status: 500, json: { error: "Lỗi lưu thử" } }),
+      { times: 1 },
+    );
+    await saveManual.click();
+    await expect(page.getByText("Lỗi lưu thử")).toBeVisible();
+    await expect(success).toHaveCount(0);
+    await saveManual.click();
     await page.locator(".line").first().waitFor();
+    await checkSuccess("Đã lưu 1 giao dịch.");
+    await expect(success).toBeHidden({ timeout: 6500 });
     await page.reload();
     await expect(page.locator(".line")).toHaveCount(1);
     await page.getByLabel("Tìm giao dịch").fill("abc");
@@ -137,6 +157,7 @@ async function run() {
     await expect(editDialog).toBeVisible();
     await amount.fill("85000");
     await page.getByText("Cập nhật", { exact: true }).click();
+    await checkSuccess("Đã cập nhật giao dịch.");
     await expect(page.locator(".line")).toContainText("85,000");
     for (const width of [1280, 390, 320]) {
       await page.setViewportSize({ width, height: 800 });
@@ -219,6 +240,7 @@ async function run() {
     await page.locator('[name="total"]').fill("200000");
     await page.locator('[name="food"]').fill("100000");
     await page.getByText("Lưu ngân sách", { exact: true }).click();
+    await expect(page.getByText("Đã cập nhật ngân sách.")).toBeVisible();
     await expect(page.locator(".warning")).toContainText("85%");
     await page.reload();
     await expect(page.locator(".warning")).toContainText("85%");
@@ -260,11 +282,14 @@ async function run() {
     const save = page.getByText("Lưu 1 giao dịch", { exact: true });
     await expect(save).toBeDisabled();
     await expect(page.getByText(/Needs Review/)).toBeVisible();
+    await expect(success).toHaveCount(0);
     await page.locator('input[type="checkbox"]').click();
     await save.click();
     await expect(page.locator(".line")).toHaveCount(2);
+    await checkSuccess("Đã lưu 1 giao dịch.");
     await page.getByLabel("Xóa Bún").click();
     await page.getByText("Xác nhận xóa").click();
+    await checkSuccess("Đã xóa giao dịch.");
     await expect(page.locator(".line")).toHaveCount(1);
     await page.reload();
     await expect(page.locator(".line")).toHaveCount(1);

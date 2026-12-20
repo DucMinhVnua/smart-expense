@@ -144,6 +144,28 @@ nav a[aria-current],
 .message button {
   margin-left: auto;
 }
+.toast {
+  position: fixed;
+  z-index: 4;
+  top: calc(16px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 6px 8px 6px 16px;
+  font-weight: 600;
+  border: 1px solid #b3e5d0;
+  box-shadow: 0 6px 24px #123f3626;
+}
+.toast button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  border-radius: 8px;
+}
+.toast button:hover {
+  background: #b3e5d0;
+}
 .skip {
   position: fixed;
   left: -200%;

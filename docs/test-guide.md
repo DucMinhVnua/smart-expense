@@ -46,6 +46,10 @@ Không dùng giao dịch thật để kiểm thử. Sau test, xóa các bản gh
 | TX-02 | Lọc thời gian | Chọn ngày cụ thể, tháng/năm, và Cả năm | Kết quả và tổng thu/chi đúng; ngày dùng timezone của user | Chưa chạy |
 | TX-03 | Sửa giao dịch | Sửa ghi chú, loại, danh mục, số tiền, ngày; lưu rồi tải lại | Giá trị mới tồn tại trong Neon và phản ánh đúng trong danh sách/tổng kết | Chưa chạy |
 | TX-04 | Xóa giao dịch | Xóa một giao dịch, xác nhận, tải lại | Bản ghi không còn trong danh sách và tổng kết được cập nhật | Chưa chạy |
+| TX-05 | Thông báo lưu | 1. Làm MAN-01. 2. Chờ thông báo ẩn. 3. Lưu cả hai mục của AI-02 trong môi trường thử. | Sau mỗi lần lưu, lịch sử hiện một thông báo nổi “Đã lưu 1 giao dịch.” hoặc “Đã lưu 2 giao dịch.” tương ứng. Tải lại thấy đủ dữ liệu của A, B không thấy (AUTH-04). | Chưa chạy |
+| TX-06 | Lịch sử ở chiều rộng 320 px | 1. Cuộn cuối danh sách dài. 2. Thực hiện TX-03 rồi TX-04. 3. Kiểm tra focus và Tab. | “Đã cập nhật giao dịch.” rồi “Đã xóa giao dịch.” hiện trọn trong màn hình, có role status, không lấy focus hay cản Tab. | Chưa chạy |
+| TX-07 | Thời gian thông báo | 1. Sửa ghi chú một giao dịch. 2. Sau khoảng 2 giây sửa lại lần nữa. 3. Theo dõi tới giây thứ 6. | Chỉ một thông báo. Dù cùng nội dung, thông báo vẫn hiện ở giây thứ 4 tính từ lần đầu, tự ẩn sau 4 giây tính từ lần sau. | Chưa chạy |
+| TX-08 | Hủy, trùng, lỗi | 1. Chờ thông báo cũ ẩn. 2. Mở xóa rồi hủy. 3. Làm AI-06 và dừng trước xác nhận. 4. Trong môi trường thử, chặn yêu cầu POST /api/transactions/bulk bằng DevTools khi lưu tay. | Không có thông báo thành công mới, không thay đổi dữ liệu hay phát event lưu. Cảnh báo trùng và lỗi kết nối vẫn hiện ở bước tương ứng. | Chưa chạy |
 | BUD-01 | Ngân sách `/budgets` | Thiết lập ngân sách tổng và hạn mức danh mục; lưu, tải lại | Giá trị được lưu; hạn mức danh mục thuộc user và tháng đã chọn | Chưa chạy |
 | BUD-02 | Danh mục ngân sách | Mở modal thiết lập | Có danh mục chi tiêu; Salary và Bonus không xuất hiện; Đầu tư và Khác vẫn có | Chưa chạy |
 | BUD-04 | Thiết lập ngân sách | 1. Tháng trống, đặt tổng 100, ăn uống 60, đi lại 41. 2. Đổi 41 thành 40 và lưu. 3. Mở lại, xóa 40. | Tổng 101, vượt 1, báo “Danh mục vượt quá ngân sách” và khóa lưu. Tổng 100 lưu được. Xóa xong còn dư 40. | Chưa chạy |
@@ -140,7 +144,7 @@ Trước mỗi ca, ghi lại giờ bắt đầu và user test. Mỗi thao tác d
 4. Tạo giao dịch tương tự, xác nhận cảnh báo rồi lưu có chủ ý.
 5. Tạo giao dịch AI, xóa trong 5 phút và kiểm tra quick undo event.
 6. Kiểm tra BUD-04 rồi thiết lập ngân sách danh mục, tạo chi tiêu đạt 80%, kiểm tra cảnh báo.
-7. Lọc, tìm kiếm, sửa và xóa; xác nhận kết quả và quyền sở hữu.
+7. Kiểm tra TX-05 đến TX-08. Lọc, tìm kiếm, sửa và xóa; xác nhận kết quả và quyền sở hữu.
 8. Đăng xuất, thử mở route riêng tư và API.
 
 ## 6. Ghi nhận lỗi
